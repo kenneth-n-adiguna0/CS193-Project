@@ -61,8 +61,9 @@ Implemented:
 3. Read the server's response -> parse it using Gson -> print event fields
 
 Unfinished:
-4. Check if saved categories exist already.
-4a. Yes -> recall selections.
+- Selecting, saving, and reloading categories.
+- Filtering events by those categories.
+- Adding a Schedule feature.
 
 
 **Demo**
