@@ -36,6 +36,7 @@ On the terminal,
 
 
 **Setup and Run - Code**
+
 You must have:
 - JDK 25
 - Internet access
