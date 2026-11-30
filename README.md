@@ -50,6 +50,7 @@ java -cp ".:lib/gson.jar" Main
 ```
 
 **How It Works**
+
 Planned flow:
 
 ![Planned event-finder flow](event-finder.drawio.png)
