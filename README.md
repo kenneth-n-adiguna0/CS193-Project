@@ -35,12 +35,13 @@ On the terminal,
 - [ ] I will use Java's Scanner to read the user's category choices.
 
 
-**Setup and Run - Code**
+**Setup and Run**
 
 You must have:
 - JDK 25
 - Internet access
 
+Run this code:
 ```
 git clone https://github.com/kenneth-n-adiguna0/CS193-Project.git
 cd CS193-Project
