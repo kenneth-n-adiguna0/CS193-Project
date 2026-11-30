@@ -15,7 +15,7 @@ On the terminal,
 - [x] Retrieve events from Purdue’s public API.
 - [ ] When the program opens, display a short list matching those interests.
 - [x] Show key details and a link to each event.
-* Partially implemented: prints first event's title, location, and link.
+**Partially implemented: prints first event's title, location, and link.
 
 
 **Future Plans**
