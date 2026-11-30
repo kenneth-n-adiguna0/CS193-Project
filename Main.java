@@ -25,9 +25,10 @@ public class Main {
 				request,  // Destination + request settings
 				HttpResponse.BodyHandlers.ofString());  // Receive response body (JSON) as String
 
-
-		System.out.println(response.statusCode());  // 200 for success
-		
+		if (response.statusCode() != 200) {
+			System.out.println(response.statusCode());  // 200 for success
+			return;
+		}
 
 		JsonObject root =
 			JsonParser.parseString(response.body()).getAsJsonObject();
