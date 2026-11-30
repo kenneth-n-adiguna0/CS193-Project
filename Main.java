@@ -14,6 +14,7 @@ public class Main {
 			InterruptedException {  // thread (this one) waiting for response is interrupted
 		System.out.println("Event finder starting");
 
+		// OBTAIN EVENT DATA IN JSON FORMAT
 		HttpClient client = HttpClient.newHttpClient();
 		HttpRequest request = HttpRequest.newBuilder()
 			.uri(URI.create("https://events.purdue.edu/api/2/events"))  // set request destination
@@ -25,27 +26,48 @@ public class Main {
 				request,  // Destination + request settings
 				HttpResponse.BodyHandlers.ofString());  // Receive response body (JSON) as String
 
+		if (response.statusCode() != 200) {
+			System.out.println(response.statusCode());  // 200 for success
+			return;
+		}
 
-		System.out.println(response.statusCode());  // 200 for success
-		
-
+		// PARSE EVENT DATA AND GIVE IT TO USER
 		JsonObject root =
 			JsonParser.parseString(response.body()).getAsJsonObject();
 
 		JsonArray events = root.getAsJsonArray("events");
 		System.out.println(events.size());
 
-		JsonObject firstEvent = events.get(0)  // get first event
-				.getAsJsonObject()  // treat it as an object
-				.getAsJsonObject("event");  // retrieve the event-details objects inside it
+		// Do this for every event in events
+		for (int i = 0; i < events.size(); i++) {
+			/*
+			{        # EVENT CONTAINER                     
+				"event": {                # "EVENT" FIELD  
+					"title": "Tennis tournament"     # EVENT FIELDS
+				}
+			}
+			*/
 
-		System.out.println(
-			firstEvent.get("title").getAsString());
+			JsonObject event = events.get(i)  // get event CONTAINER at i
+				.getAsJsonObject()  // treats event CONTAINER as an object
+				.getAsJsonObject("event");  // open the field w/in container named "event" - gives you event details
+
+			System.out.println(
+				event.get("title").getAsString()
+			);
+			
+			String location = event.get("location").getAsString();
+			if (location.isBlank()) {
+				System.out.println("Location not specified");
+			} else {
+				System.out.println(location);
+			}
+
+			System.out.println(
+				event.get("localist_url").getAsString() + "\n"
+			);
+		}
+
 		
-		System.out.println(
-			firstEvent.get("location").getAsString());
-
-		System.out.println(
-			firstEvent.get("localist_url").getAsString());
 	}
 }
