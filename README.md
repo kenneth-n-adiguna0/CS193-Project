@@ -1,5 +1,6 @@
 # CS193-Project
 **DESCRIPTION**
+
 Purdue's events website felt a little too overwhelming for my taste, so I figured an alternative I'd like better is one where I can choose what I want to see.
 
 My program is a terminal-based event finder.
@@ -19,8 +20,8 @@ TECH STACK
 - [x] Java's Scanner to read the user's category choices.
 
 PROGRAM FLOW
-![Planned event-finder flow](event-finder.drawio.png)
 
+![Planned event-finder flow](event-finder.drawio.png)
 
 **SETUP AND USAGE**
 
@@ -102,6 +103,7 @@ Link: https://events.purdue.edu/event/soccer-purdue-at-ohio-st
 
 
 **ROADMAP**
+
 MVP
 - [x] User can select and save interests.
 - [x] Retrieve events from Purdue’s public API.
