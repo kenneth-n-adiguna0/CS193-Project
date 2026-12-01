@@ -73,7 +73,7 @@ Link: https://events.purdue.edu/event/soccer-purdue-at-ohio-st
 ```
 
 EXAMPLE - Preferences already saved
-// Delete saved_filters.txt to choose again*
+// Delete saved_filters.txt to choose again
 ```
 Event finder starting
 
@@ -116,4 +116,5 @@ FUTURE PLANS
 
 
 **DEMO**
+
 https://youtube.com/playlist?list=PLSAm8L_AlURc&si=ma_Kj2t_JmjwF2H1
