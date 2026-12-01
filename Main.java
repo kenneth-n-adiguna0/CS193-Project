@@ -10,6 +10,9 @@ import com.google.gson.JsonArray;  // a JSON list
 
 import java.util.Scanner;
 
+import java.nio.file.Path;
+import java.nio.file.Files;
+
 public class Main {
 	public static void main(String[] args)
 			throws java.io.IOException,  // communication error
@@ -81,11 +84,26 @@ public class Main {
 		}
 		*/
 		
-		// PROMPT
-		Scanner scanner = new Scanner(System.in);
-		System.out.println("Select one topic to filter events by.");
-		String filter_topic = scanner.nextLine();
-		System.out.println(filter_topic);
+		
+		// SAVED CATEGORIES EXIST?
+		Path saved_filters_path = Path.of("saved_filters.txt");
+		String filter_topic;
+
+		if (Files.exists(saved_filters_path)) {  // saved_filters.txt DOES exist
+
+			filter_topic = Files.readString(saved_filters_path);
+
+		} else {  // saved_filters.txt does NOT exist
+
+			Scanner scanner = new Scanner(System.in);
+			System.out.println("Select one topic to filter events by.");
+			filter_topic = scanner.nextLine();
+			System.out.println(filter_topic);
+
+			// Create saved_filters.txt
+			Files.writeString(saved_filters_path, filter_topic);
+			
+		}
 
 		// ROOT
 		JsonObject root =
