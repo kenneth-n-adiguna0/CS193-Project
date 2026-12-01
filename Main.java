@@ -13,6 +13,9 @@ import java.util.Scanner;
 import java.nio.file.Path;
 import java.nio.file.Files;
 
+import java.util.LinkedHashSet;
+
+
 public class Main {
 	public static void main(String[] args)
 			throws java.io.IOException,  // communication error
@@ -84,6 +87,15 @@ public class Main {
 		}
 		*/
 		
+
+		// ROOT
+		JsonObject root =
+			JsonParser.parseString(response.body()).getAsJsonObject();
+
+		// "EVENTS" ARRAY w/in root
+		JsonArray events = root.getAsJsonArray("events");
+		System.out.println(events.size());
+
 		
 		// SAVED CATEGORIES EXIST?
 		Path saved_filters_path = Path.of("saved_filters.txt");
@@ -94,6 +106,42 @@ public class Main {
 			filter_topic = Files.readString(saved_filters_path);
 
 		} else {  // saved_filters.txt does NOT exist
+		
+			// SHOW WHICH TOPICS ARE AVAILABLE
+			// available_topics: collect all topic names
+			LinkedHashSet<String> available_topics = new LinkedHashSet<>();
+
+			for (int i = 0; i < events.size(); i++) {
+				// EVENT w/in events
+				JsonObject event = events.get(i)  // get event CONTAINER at i
+					.getAsJsonObject()  // treats event CONTAINER as an object
+					.getAsJsonObject("event");  // open the field w/in container named "event" - gives you event details
+				
+
+				// "FILTERS" w/in event
+				JsonObject filters = event.getAsJsonObject("filters");
+
+				if (filters.has("event_topic")) {
+					// EVENT_TOPIC
+					JsonArray topics = filters.getAsJsonArray("event_topic");
+					
+					// Collect available topic names
+					for (int j = 0; j < topics.size(); j++) {
+						String topic_name = topics.get(j)
+							.getAsJsonObject()
+							.get("name")
+							.getAsString();
+						
+						available_topics.add(topic_name);
+					}
+				}
+			}
+
+			// print all topic_names in available_topics
+			for (String topic_name : available_topics) {
+				System.out.println(topic_name);
+			}
+
 
 			Scanner scanner = new Scanner(System.in);
 			System.out.println("Select one topic to filter events by.");
@@ -105,22 +153,13 @@ public class Main {
 			
 		}
 
-		// ROOT
-		JsonObject root =
-			JsonParser.parseString(response.body()).getAsJsonObject();
-
-		// "EVENTS" ARRAY w/in root
-		JsonArray events = root.getAsJsonArray("events");
-		System.out.println(events.size());
-
-		// Do this for every event in events
+		// CHECK + SHOW EVENT IF IT FITS PREFERENCES
 		for (int i = 0; i < events.size(); i++) {
 			// EVENT w/in events
 			JsonObject event = events.get(i)  // get event CONTAINER at i
 				.getAsJsonObject()  // treats event CONTAINER as an object
 				.getAsJsonObject("event");  // open the field w/in container named "event" - gives you event details
 			
-
 
 			// "FILTERS" w/in event
 			JsonObject filters = event.getAsJsonObject("filters");
@@ -130,7 +169,7 @@ public class Main {
 				// EVENT_TOPIC
 				JsonArray topics = filters.getAsJsonArray("event_topic");
 				
-				// Checking if topic_name = filter_topic
+				// TOPIC_NAME = FILTER_TOPIC?
 				for (int j = 0; j < topics.size(); j++) {
 					String topic_name = topics.get(j)
 						.getAsJsonObject()
@@ -144,10 +183,10 @@ public class Main {
 						matches = true;
 					}
 				}
-
-				// EVENT_TYPES
-				// EVENT_AUDIENCE
-			}			
+			}
+			// EVENT_TYPES
+			// EVENT_AUDIENCE
+						
 			
 			if (matches) {
 				/// EVENT FIELDS
