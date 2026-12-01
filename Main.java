@@ -21,7 +21,7 @@ public class Main {
 			throws java.io.IOException,  // communication error
 			InterruptedException {  // thread (this one) waiting for response is interrupted
 		
-		System.out.println("Event finder starting");
+		System.out.println("Event finder starting\n");
 
 		////// OBTAIN EVENT DATA IN JSON FORMAT
 		HttpClient client = HttpClient.newHttpClient();
@@ -94,24 +94,25 @@ public class Main {
 
 		// "EVENTS" ARRAY w/in root
 		JsonArray events = root.getAsJsonArray("events");
-		System.out.println(events.size());
 
 		
-		// SAVED CATEGORIES EXIST?
+
+		//// SAVED CATEGORIES EXIST?
 		Path saved_filters_path = Path.of("saved_filters.txt");
-		String filter_topic;
+		String filter_topics_text;
 
-		if (Files.exists(saved_filters_path)) {  // saved_filters.txt DOES exist
+		// YES: saved_filters.txt DOES exist
+		if (Files.exists(saved_filters_path)) {
 
-			filter_topic = Files.readString(saved_filters_path);
+			filter_topics_text = Files.readString(saved_filters_path);
 
-		} else {  // saved_filters.txt does NOT exist
+		} else {
+			// NO: saved_filters.txt does NOT exist
 		
-			// SHOW WHICH TOPICS ARE AVAILABLE
-			// available_topics: collect all topic names
 			LinkedHashSet<String> available_topics = new LinkedHashSet<>();
 
 			for (int i = 0; i < events.size(); i++) {
+					
 				// EVENT w/in events
 				JsonObject event = events.get(i)  // get event CONTAINER at i
 					.getAsJsonObject()  // treats event CONTAINER as an object
@@ -121,6 +122,7 @@ public class Main {
 				// "FILTERS" w/in event
 				JsonObject filters = event.getAsJsonObject("filters");
 
+				// AVAILABLE_TOPICS <- COLLECT AVAILABLE TOPIC NAMES
 				if (filters.has("event_topic")) {
 					// EVENT_TOPIC
 					JsonArray topics = filters.getAsJsonArray("event_topic");
@@ -135,25 +137,36 @@ public class Main {
 						available_topics.add(topic_name);
 					}
 				}
+
 			}
 
-			// print all topic_names in available_topics
+			// PRINT ALL AVAILABLE TOPICS
+			System.out.println("AVAILABLE TOPICS:");
 			for (String topic_name : available_topics) {
 				System.out.println(topic_name);
 			}
-
-
+			
 			Scanner scanner = new Scanner(System.in);
-			System.out.println("Select one topic to filter events by.");
-			filter_topic = scanner.nextLine();
-			System.out.println(filter_topic);
+			System.out.println("\nList topics to filter events by. Separate topics by a \",\".");
+			System.out.println();
+
+			filter_topics_text = scanner.nextLine();
 
 			// Create saved_filters.txt
-			Files.writeString(saved_filters_path, filter_topic);
+			Files.writeString(saved_filters_path, filter_topics_text);
 			
 		}
 
-		// CHECK + SHOW EVENT IF IT FITS PREFERENCES
+		String[] filter_topics = filter_topics_text.split(",");
+
+
+
+
+		//// FILTERING: CHECK + SHOW EVENT IF IT FITS PREFERENCES
+		int numMatches = 0;
+
+		System.out.println("------------------------\n\nMATCHING EVENTS:");
+
 		for (int i = 0; i < events.size(); i++) {
 			// EVENT w/in events
 			JsonObject event = events.get(i)  // get event CONTAINER at i
@@ -169,26 +182,30 @@ public class Main {
 				// EVENT_TOPIC
 				JsonArray topics = filters.getAsJsonArray("event_topic");
 				
-				// TOPIC_NAME = FILTER_TOPIC?
+				// TOPIC_NAME = SELECTED_TOPIC?
 				for (int j = 0; j < topics.size(); j++) {
 					String topic_name = topics.get(j)
 						.getAsJsonObject()
 						.get("name")
 						.getAsString();
 					
-					if (
-						topic_name.equalsIgnoreCase(
-						filter_topic.trim())
-					) {
-						matches = true;
+					for (String selected_topic : filter_topics) {
+						
+						if (
+							topic_name.equalsIgnoreCase(
+							selected_topic.trim())
+						) {
+							matches = true;
+						}
+
 					}
 				}
 			}
-			// EVENT_TYPES
-			// EVENT_AUDIENCE
 						
 			
 			if (matches) {
+				numMatches += 1;
+
 				/// EVENT FIELDS
 				System.out.println(
 					event.get("title").getAsString()
@@ -198,13 +215,18 @@ public class Main {
 				if (location.isBlank()) {
 					System.out.println("Location not specified");
 				} else {
-					System.out.println(location);
+					System.out.println("Location: " + location);
 				}
 
 				System.out.println(
-					event.get("localist_url").getAsString() + "\n"
+					"Link: " + event.get("localist_url").getAsString() + "\n"
 				);
 			}
+		}
+
+
+		if (numMatches == 0) {
+			System.out.println("No matching events found");
 		}
 			
 
