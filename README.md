@@ -1,41 +1,28 @@
 # CS193-Project
-**GOAL**
+**DESCRIPTION**
+Purdue's events website felt a little too overwhelming for my taste, so I figured an alternative I'd like better is one where I can choose what I want to see.
 
-My planned alternative to Purdue's website is a terminal-based program where users can select and save their interests as event categories.
-
-It retrieves events from Purdue's public API and filters that information to display a short list matching the user's selected categories when the program opens.
-
-It will show the key details and a link to each event.
-
-
-**MVP**
-
-On the terminal,
-- [ ] Select and save interests.
-- [x] Retrieve events from Purdue’s public API.
-- [ ] When the program opens, display a short list matching those interests.
-- [x] Show key details and a link to each event.
-**Partially implemented: prints first event's title, location, and link.
+My program is a terminal-based event finder.
+1. The program retrieves events from Purdue's public API.
+2. Users can select the only event categories they want to hear from. The user's preferences are saved.
+3. It then filters that information to display a short list of events matching the user's selected categories.
+4. It will show the key details and a link to each event.
 
 
-**Future Plans**
+**HOW IT WORKS**
 
-- Phone home-screen widget.
-- Automatic refreshing/updating.
-- Three user-assigned interest priority levels, with matching events ordered accordingly.
-- Optional phone notifications for selected categories.
+TECH STACK
+- [x] Java language
+- [x] Request Purdue's event data (source: https://events.purdue.edu/api/2/events) using Java's built-in HttpClient.
+- [x] Gson to read the returned JSON,
+- [x] A .txt file and Java's file tools to save the user's selected categories.
+- [x] Java's Scanner to read the user's category choices.
 
-
-**Tech Stack**
-
-- [x] I will use the Java language
-- [x] and request Purdue's event data (source: https://events.purdue.edu/api/2/events) using Java's built-in HttpClient.
-- [x] I will use Gson to read the returned JSON,
-- [ ] and I will use a .txt file and Java's file tools to save the user's selected categories.
-- [ ] I will use Java's Scanner to read the user's category choices.
+PROGRAM FLOW
+![Planned event-finder flow](event-finder.drawio.png)
 
 
-**Setup and Run**
+**SETUP AND USAGE**
 
 You must have:
 - JDK 25
@@ -49,22 +36,84 @@ javac -cp ".:lib/gson.jar" Main.java
 java -cp ".:lib/gson.jar" Main
 ```
 
-**How It Works**
+------------------------
+EXAMPLE - No preferences saved
+```
+Event finder starting
 
-Planned flow:
+AVAILABLE TOPICS:
+Entertainment
+Arts and Culture
+Education and Teaching
+Student Life
+Science and Technology
 
-![Planned event-finder flow](event-finder.drawio.png)
+List topics to filter events by. Separate topics by a ",".
+```
 
-Implemented:
-1. Start the program.
-2. Send a request to the server to retrieve data from Purdue's event websites's API.
-3. Read the server's response -> parse it using Gson -> print event fields
+*entertainment, student life*
 
-Unfinished:
-- Selecting, saving, and reloading categories.
-- Filtering events by those categories.
-- Adding a Schedule feature.
+```
+MATCHING EVENTS:
+Men's Tennis -  Purdue at Big Ten Individuals Championships
+Location: Ann Arbor, Mich.
+Link: https://events.purdue.edu/event/mens-tennis-purdue-at-big-ten-individuals-championships
+
+AAARCC Language & Conversation Practice 
+Location not specified
+Link: https://events.purdue.edu/event/aaarcc-language-conversation-practice
+
+AAARCC Language & Conversation Practice 
+Location not specified
+Link: https://events.purdue.edu/event/aaarcc-language-conversation-practice
+
+Soccer -  Purdue at Ohio St.
+Location: Columbus, Ohio
+Link: https://events.purdue.edu/event/soccer-purdue-at-ohio-st
+```
+
+EXAMPLE - Preferences already saved
+// Delete saved_filters.txt to choose again*
+```
+Event finder starting
+
+------------------------
+
+MATCHING EVENTS:
+Men's Tennis -  Purdue at Big Ten Individuals Championships
+Location: Ann Arbor, Mich.
+Link: https://events.purdue.edu/event/mens-tennis-purdue-at-big-ten-individuals-championships
+
+AAARCC Language & Conversation Practice 
+Location not specified
+Link: https://events.purdue.edu/event/aaarcc-language-conversation-practice
+
+AAARCC Language & Conversation Practice 
+Location not specified
+Link: https://events.purdue.edu/event/aaarcc-language-conversation-practice
+
+Soccer -  Purdue at Ohio St.
+Location: Columbus, Ohio
+Link: https://events.purdue.edu/event/soccer-purdue-at-ohio-st
+```
+------------------------
 
 
-**Demo**
+
+
+**ROADMAP**
+MVP
+- [x] User can select and save interests.
+- [x] Retrieve events from Purdue’s public API.
+- [x] When the program opens, display a short list matching those interests.
+- [x] Show key details and a link to each event.
+
+FUTURE PLANS
+- [ ] Automatic refreshing/updating.
+- [ ] Three user-assigned interest priority levels, with matching events ordered accordingly.
+- [ ] Phone home-screen widget.
+- [ ] Optional phone notifications for selected categories.
+
+
+**DEMO**
 https://youtube.com/playlist?list=PLSAm8L_AlURc&si=ma_Kj2t_JmjwF2H1
