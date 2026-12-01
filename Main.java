@@ -8,13 +8,16 @@ import com.google.gson.JsonParser;  // parses JSON
 import com.google.gson.JsonObject;  // treats JSON result as object
 import com.google.gson.JsonArray;  // a JSON list
 
+import java.util.Scanner;
+
 public class Main {
 	public static void main(String[] args)
 			throws java.io.IOException,  // communication error
 			InterruptedException {  // thread (this one) waiting for response is interrupted
+		
 		System.out.println("Event finder starting");
 
-		// OBTAIN EVENT DATA IN JSON FORMAT
+		////// OBTAIN EVENT DATA IN JSON FORMAT
 		HttpClient client = HttpClient.newHttpClient();
 		HttpRequest request = HttpRequest.newBuilder()
 			.uri(URI.create("https://events.purdue.edu/api/2/events"))  // set request destination
@@ -31,42 +34,122 @@ public class Main {
 			return;
 		}
 
-		// PARSE EVENT DATA AND GIVE IT TO USER
+
+
+		////// PARSE EVENT DATA AND GIVE IT TO USER
+		/*
+		{                                         // ROOT: entire object
+			"events": [                           // "EVENTS" ARRAY
+			
+				{                                 // *wrapper object (item container)
+					"event": {                    // EVENT-DETAILS OBJECT
+						"title": "Tennis",
+
+						"filters": {              // FILTERS OBJECT
+							"event_topic": [      // TOPICS ARRAY
+								{
+									"name": "Entertainment",
+									"id": 123
+								},
+								{                 // Second topic object
+									"name": "Student Life",
+									"id": 456
+								}
+							]
+						}
+					}
+				},
+				{                                 // *wrapper
+					"event": {						// EVENT-DETAILS OBJECT
+						"title": "Piano concert"
+						"filters": {}				// FILTERS OBJECT
+					}
+				}
+			],
+
+
+			"page": {                             // Pagination object
+				"current": 1,
+				"total_items": 2
+			},
+
+
+			"date": {                             // Date-range object
+				"first": "2026-11-30",
+				"last": "2026-12-01"
+			}
+		}
+		*/
+		
+		// PROMPT
+		Scanner scanner = new Scanner(System.in);
+		System.out.println("Select one topic to filter events by.");
+		String filter_topic = scanner.nextLine();
+		System.out.println(filter_topic);
+
+		// ROOT
 		JsonObject root =
 			JsonParser.parseString(response.body()).getAsJsonObject();
 
+		// "EVENTS" ARRAY w/in root
 		JsonArray events = root.getAsJsonArray("events");
 		System.out.println(events.size());
 
 		// Do this for every event in events
 		for (int i = 0; i < events.size(); i++) {
-			/*
-			{        # EVENT CONTAINER                     
-				"event": {                # "EVENT" FIELD  
-					"title": "Tennis tournament"     # EVENT FIELDS
-				}
-			}
-			*/
-
+			// EVENT w/in events
 			JsonObject event = events.get(i)  // get event CONTAINER at i
 				.getAsJsonObject()  // treats event CONTAINER as an object
 				.getAsJsonObject("event");  // open the field w/in container named "event" - gives you event details
-
-			System.out.println(
-				event.get("title").getAsString()
-			);
 			
-			String location = event.get("location").getAsString();
-			if (location.isBlank()) {
-				System.out.println("Location not specified");
-			} else {
-				System.out.println(location);
-			}
 
-			System.out.println(
-				event.get("localist_url").getAsString() + "\n"
-			);
+
+			// "FILTERS" w/in event
+			JsonObject filters = event.getAsJsonObject("filters");
+			boolean matches = false;  // reset for each event
+
+			if (filters.has("event_topic")) {
+				// EVENT_TOPIC
+				JsonArray topics = filters.getAsJsonArray("event_topic");
+				
+				// Checking if topic_name = filter_topic
+				for (int j = 0; j < topics.size(); j++) {
+					String topic_name = topics.get(j)
+						.getAsJsonObject()
+						.get("name")
+						.getAsString();
+					
+					if (
+						topic_name.equalsIgnoreCase(
+						filter_topic.trim())
+					) {
+						matches = true;
+					}
+				}
+
+				// EVENT_TYPES
+				// EVENT_AUDIENCE
+			}			
+			
+			if (matches) {
+				/// EVENT FIELDS
+				System.out.println(
+					event.get("title").getAsString()
+				);
+				
+				String location = event.get("location").getAsString();
+				if (location.isBlank()) {
+					System.out.println("Location not specified");
+				} else {
+					System.out.println(location);
+				}
+
+				System.out.println(
+					event.get("localist_url").getAsString() + "\n"
+				);
+			}
 		}
+			
 
 		
 	}
